@@ -40,7 +40,6 @@ export default function Home(){
      const {data:t}=await tq;setTxs((t||[]) as Tx[]);
      if(p.role==="admin"){const {data:ups,error:upErr}=await supabase.from("profiles").select("id,role,member_id,full_name").order("full_name");if(!upErr)setUserProfiles((ups||[]) as UserProfile[]);else setMsg("Daftar pengguna: "+upErr.message)}
    }
-   }
    setLoading(false);
  }
  useEffect(()=>{load();const {data}=supabase.auth.onAuthStateChange(()=>load());return()=>data.subscription.unsubscribe()},[]);
