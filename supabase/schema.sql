@@ -43,7 +43,10 @@ as $$ select exists(select 1 from public.profiles where id=auth.uid() and role='
 create or replace function public.my_member_id() returns uuid language sql stable security definer set search_path=public
 as $$ select member_id from public.profiles where id=auth.uid() $$;
 
+drop policy if exists "profile read own or admin" on public.profiles;
 create policy "profile read own or admin" on public.profiles for select using (id=auth.uid() or public.is_admin());
+drop policy if exists "admin update profiles" on public.profiles;
+create policy "admin update profiles" on public.profiles for update using (public.is_admin()) with check (public.is_admin());
 create policy "member read own or admin" on public.members for select using (public.is_admin() or id=public.my_member_id());
 create policy "admin manage members" on public.members for all using (public.is_admin()) with check(public.is_admin());
 create policy "loan read own or admin" on public.loans for select using (public.is_admin() or member_id=public.my_member_id());

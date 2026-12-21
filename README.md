@@ -80,3 +80,26 @@ Starter aplikasi web responsif berbasis Next.js 15 + Supabase. Sudah disiapkan m
 4. Impor anggota dan saldo awal dari Excel.
 5. Audit log, pembatalan transaksi dengan otorisasi, dan periode akuntansi terkunci.
 6. Cetak PDF dengan kop resmi, tanda tangan, dan QR verifikasi.
+
+
+## Perbaikan akses administrator dan manajemen pengguna
+
+Versi ini memeriksa profil login secara eksplisit. Jika akun Auth belum memiliki baris pada `public.profiles`, atau akun anggota belum terhubung ke `member_id`, aplikasi menampilkan pesan yang jelas dan tidak lagi diam-diam membuka tampilan anggota.
+
+### Mengubah akun menjadi administrator
+1. Buka Supabase → Authentication → Users, pilih akun admin dan salin **User UID**.
+2. Buka SQL Editor, jalankan (ganti UID dan nama):
+
+```sql
+insert into public.profiles (id, role, member_id, full_name)
+values ('GANTI-USER-UID', 'admin', null, 'Administrator KPRI')
+on conflict (id) do update
+set role = 'admin', member_id = null, full_name = excluded.full_name;
+```
+
+3. Keluar dari aplikasi lalu masuk kembali.
+
+### Menu Pengguna
+Administrator dapat membuka menu **Pengguna** untuk mengatur peran akun dan memasangkan akun anggota dengan data anggota. Menu ini mengatur profil yang sudah ada; pembuatan email/password tetap dilakukan di Supabase → Authentication → Add user. Untuk akun anggota, isi `member_id` dengan ID data anggota yang benar. Jangan pernah menaruh `service_role` key di aplikasi browser.
+
+Jika database sudah terpasang sebelumnya, jalankan file `supabase/fix_admin_access.sql` satu kali di SQL Editor. File tersebut hanya menambahkan policy yang diperlukan tanpa membuat ulang tabel.
